@@ -3,7 +3,7 @@
 //| Altin icin iki yonlu kirilma botu (Buy Stop + Sell Stop).        |
 //| Her islemde stop loss var, zararda lot buyutme yok.              |
 //+------------------------------------------------------------------+
-#property version "1.00"
+#property version "1.01"
 #include <Trade/Trade.mqh>
 
 input ulong           InpMagic          = 26122201;  // Bot numarasi (diger bottan farkli olmali)
@@ -34,6 +34,7 @@ bool     statsDirty = true;
 double   dayClosed = 0;    // bugun kapanan kar/zarar
 int      dayTrades = 0;    // bugun acilan islem
 bool     dayHalted = false;
+string   runSymbol = "";   // botun en son calistigi sembol
 
 //+------------------------------------------------------------------+
 int OnInit()
@@ -62,12 +63,26 @@ int OnInit()
    trade.SetExpertMagicNumber(InpMagic);
    trade.SetDeviationInPoints(50);
    trade.SetTypeFillingBySymbol(_Symbol);
+
+   if(runSymbol != "" && runSymbol != _Symbol)   // grafikte sembol degisti
+   {
+      DeletePendings(runSymbol);
+      lastBar    = 0;
+      statsDirty = true;
+   }
+   runSymbol = _Symbol;
    return(INIT_SUCCEEDED);
 }
 
 void OnDeinit(const int reason)
 {
-   DeletePendings();   // bot kapaninca sahipsiz emir kalmasin
+   // Zaman dilimi degisince emirler yerinde kalsin.
+   // Diger durumlarda sahipsiz emir kalmasin.
+   if(reason != REASON_CHARTCHANGE)
+   {
+      DeletePendings();
+      lastBar = 0;     // yeniden baslayinca emirler hemen kurulsun
+   }
    if(atrHandle != INVALID_HANDLE)
       IndicatorRelease(atrHandle);
 }
@@ -236,9 +251,9 @@ void PlacePair(double atr)
 }
 
 //+------------------------------------------------------------------+
-bool IsMyOrder(ulong ticket)
+bool IsMyOrder(ulong ticket, string symbol)
 {
-   return(ticket > 0 && OrderGetString(ORDER_SYMBOL) == _Symbol &&
+   return(ticket > 0 && OrderGetString(ORDER_SYMBOL) == symbol &&
           (ulong)OrderGetInteger(ORDER_MAGIC) == InpMagic);
 }
 
@@ -252,7 +267,7 @@ int CountPendings()
 {
    int n = 0;
    for(int i = OrdersTotal() - 1; i >= 0; i--)
-      if(IsMyOrder(OrderGetTicket(i)))
+      if(IsMyOrder(OrderGetTicket(i), _Symbol))
          n++;
    return(n);
 }
@@ -275,13 +290,15 @@ double FloatingProfit()
    return(sum);
 }
 
-bool DeletePendings()
+bool DeletePendings(string symbol = "")
 {
+   if(symbol == "")
+      symbol = _Symbol;
    bool ok = true;
    for(int i = OrdersTotal() - 1; i >= 0; i--)
    {
       ulong ticket = OrderGetTicket(i);
-      if(IsMyOrder(ticket) && !trade.OrderDelete(ticket))
+      if(IsMyOrder(ticket, symbol) && !trade.OrderDelete(ticket))
          ok = false;
    }
    return(ok);
