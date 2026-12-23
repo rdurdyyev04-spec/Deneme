@@ -3,7 +3,7 @@
 //| Altin icin iki yonlu kirilma botu (Buy Stop + Sell Stop).        |
 //| Her islemde stop loss var, zararda lot buyutme yok.              |
 //+------------------------------------------------------------------+
-#property version "1.01"
+#property version "1.10"
 #include <Trade/Trade.mqh>
 
 input ulong           InpMagic          = 26122201;  // Bot numarasi (diger bottan farkli olmali)
@@ -12,15 +12,16 @@ input double          InpRiskPercent    = 1.0;       // Islem basina risk (bakiy
 input double          InpMaxLot         = 0.50;      // En buyuk lot
 input double          InpDailyLossPct   = 3.0;       // Gunluk zarar limiti (%)
 input int             InpMaxTradesDay   = 10;        // Gunde en fazla islem
-input ENUM_TIMEFRAMES InpTF             = PERIOD_M5; // Zaman dilimi
+input ENUM_TIMEFRAMES InpTF             = PERIOD_M30;  // Zaman dilimi
 input int             InpAtrPeriod      = 14;        // ATR periyodu
-input double          InpEntryAtr       = 0.5;       // Emir mesafesi (x ATR)
-input double          InpStopAtr        = 1.0;       // Stop loss (x ATR)
-input double          InpTrailStartAtr  = 1.0;       // Takip bu karda baslar (x ATR)
-input double          InpTrailAtr       = 0.8;       // Takip mesafesi (x ATR)
+input double          InpEntryAtr       = 1.0;       // Emir mesafesi (x ATR)
+input double          InpStopAtr        = 2.0;       // Stop loss (x ATR)
+input double          InpTrailStartAtr  = 3.0;       // Takip bu karda baslar (x ATR)
+input double          InpTrailAtr       = 3.0;       // Takip mesafesi (x ATR)
 input double          InpMaxSpreadPct   = 15.0;      // En fazla spread (stop mesafesinin %'si)
-input int             InpStartHour      = 9;         // Baslangic saati (sunucu saati)
-input int             InpEndHour        = 21;        // Bitis saati (sunucu saati)
+input double          InpMinAtrPct      = 0.15;      // Piyasa durgunsa islem yok (ATR, fiyatin %'si)
+input int             InpStartHour      = 1;         // Baslangic saati (sunucu saati)
+input int             InpEndHour        = 24;        // Bitis saati (sunucu saati)
 input int             InpFridayClose    = 21;        // Cuma kapatma saati (sunucu saati)
 input bool            InpNewsMode       = false;     // Sadece haber saatinde calis
 input int             InpNewsHour       = 15;        // Haber saati (sunucu saati)
@@ -46,7 +47,7 @@ int OnInit()
    }
    if(InpRiskPercent <= 0 || InpRiskPercent > 5 || InpMaxLot <= 0 || InpDailyLossPct <= 0 ||
       InpAtrPeriod < 1 || InpEntryAtr <= 0 || InpStopAtr <= 0 || InpTrailAtr <= 0 ||
-      InpTrailStartAtr <= 0 || InpMaxSpreadPct <= 0)
+      InpTrailStartAtr <= 0 || InpMaxSpreadPct <= 0 || InpMinAtrPct < 0)
    {
       Alert("Ayarlar hatali. Risk 0-5 arasinda, diger degerler sifirdan buyuk olmali.");
       return(INIT_PARAMETERS_INCORRECT);
@@ -128,7 +129,7 @@ void OnTick()
    }
 
    // 3) Islem acmaya uygun degilse bekleyen emir birakma
-   if(!InTradingWindow() || dayTrades >= InpMaxTradesDay || !SpreadOk(atr))
+   if(!InTradingWindow() || dayTrades >= InpMaxTradesDay || !SpreadOk(atr) || !MarketActive(atr))
    {
       DeletePendings();
       return;
@@ -173,6 +174,11 @@ bool SpreadOk(double atr)
 {
    double spread = SymbolInfoDouble(_Symbol, SYMBOL_ASK) - SymbolInfoDouble(_Symbol, SYMBOL_BID);
    return(spread <= atr * InpStopAtr * InpMaxSpreadPct / 100.0);
+}
+
+bool MarketActive(double atr)
+{
+   return(atr >= SymbolInfoDouble(_Symbol, SYMBOL_BID) * InpMinAtrPct / 100.0);
 }
 
 bool InTradingWindow()
