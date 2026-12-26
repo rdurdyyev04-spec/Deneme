@@ -8,7 +8,7 @@
 //| Ekleme: acik islemin stopu giris fiyatini gectiyse (risk kalmadi)|
 //|         ve trend suruyorsa ayni yone yeni islem ekler.           |
 //+------------------------------------------------------------------+
-#property version "1.00"
+#property version "1.10"
 #include <Trade/Trade.mqh>
 
 input ulong  InpMagic         = 26122701;  // Bot numarasi (diger botlardan farkli olmali)
@@ -19,7 +19,7 @@ input double InpDailyLossUsd  = 30.0;      // Gunluk zarar bu kadar dolar olunca
 input int    InpMaxTradesDay  = 20;        // Gunde en fazla islem
 input int    InpChannelBars   = 48;        // Kac mumun tepesi/dibi (48 mum = 4 saat)
 input double InpStopAtr       = 2.0;       // Ilk stop mesafesi (x ATR)
-input double InpTrailAtr      = 4.0;       // Stop fiyati bu mesafeden takip eder (x ATR)
+input double InpTrailAtr      = 10.0;      // Stop fiyati bu mesafeden takip eder (x ATR)
 input double InpMinStop       = 2.0;       // En kucuk stop mesafesi (dolar)
 input double InpMaxStop       = 40.0;      // Stop bundan uzaksa islem yok (dolar)
 input double InpMaxSpread     = 0.50;      // Spread bundan buyukse islem yok (dolar)
