@@ -1,6 +1,6 @@
 # Altın botları (MT5)
 
-Bu depoda iki bot var: **AltinKirilmaBot** (aşağıda) ve **AltinTrendBot** (sayfanın sonunda).
+Bu depoda üç bot var: **SuperBot** (en yeni, sayfanın sonunda), **AltinTrendBot** ve **AltinKirilmaBot**.
 
 ## AltinKirilmaBot
 
@@ -99,5 +99,60 @@ Bilinmesi gerekenler:
 - İşlem başına kazanç küçüktür, bu yüzden maliyete duyarlıdır. Spread 0.60 olursa kazancın yarısından fazlası gider.
 - Simülatör 5 dakikalık mumlarla çalışır, mum içindeki hareketi bilmez. Aynı mumda hem stop hem hedef varsa stop sayıldı.
 - Ekim ayı gibi zararlı aylar ve uzun zarar serileri olur.
+
+Kâr garantisi yoktur. Önce demo hesapta denenmelidir.
+
+---
+
+# SuperBot
+
+Trend takip botu, M5 mumlarıyla çalışır, sabit lot (varsayılan 0,01) kullanır.
+
+- **Giriş:** M5 mumu son 4 saatin tepesinin üstünde kapanırsa alış, dibinin altında kapanırsa satış.
+- **Çıkış:** Hedef yok. İlk stop 2 ATR uzaktadır. Fiyat kâr yönünde gittikçe stop 4 ATR geriden takip eder, trend dönünce işlem kendisi kapanır.
+- **Ekleme:** Açık işlemin stop'u giriş fiyatını geçtiyse (o işlemde risk kalmadıysa) ve yeni kırılım gelirse aynı yöne yeni işlem ekler. Aynı anda en fazla 3 işlem.
+- **Günlük fren:** O gün kapanan zarar 30 doları geçerse yeni işlem açmaz.
+- Açık işlemleri 23:50'de (sunucu saati) ve cuma 21:00'de kapatır.
+
+## Kurulum
+1. `SuperBot.mq5` dosyasını **Dosya > Veri Klasörünü Aç > MQL5 > Experts** içine koy.
+2. MetaEditor'da aç, **F7** ile derle. "0 errors" yazmalı.
+3. **Yeni bir** altın grafiği aç ve botu ona sürükle. Başka botun grafiğine koyma, onu siler.
+4. Grafiğin sol üstünde "SuperBot calisiyor" ve botun o an ne yaptığı yazar.
+
+Geçmişte "Yorum" sütununda `SuperBot` yazan işlemler bu botundur.
+
+## Önemli ayarlar
+| Ayar | Varsayılan | Anlamı |
+|---|---|---|
+| InpLot | 0.01 | Sabit lot |
+| InpMaxPositions | 3 | Aynı anda en fazla işlem |
+| InpDailyLossUsd | 30 | Günlük zarar bu kadar dolar olunca yeni işlem yok (lotu büyütürsen bunu da büyüt) |
+| InpMaxTradesDay | 20 | Günde en fazla işlem |
+| InpChannelBars | 48 | Kırılım için bakılan mum sayısı (48 mum = 4 saat) |
+| InpStopAtr / InpTrailAtr | 2.0 / 4.0 | İlk stop ve takip mesafesi (x ATR) |
+| InpMaxSpread | 0.50 | Spread bundan büyükse işlem yok |
+| InpAllowReal | false | Gerçek hesapta çalışma izni |
+
+## Test sonuçları (sürüm 1.00)
+Kendi simülatörümde (MT5 Strategy Tester değil), 9 Mart - 25 Aralık 2026 arası 5 dakikalık altın fiyatlarıyla, 0,01 sabit lot, spread 0.25:
+
+| | Sonuç |
+|---|---|
+| İşlem sayısı | 1272 (günde ortalama 6, en az 1, en çok 12) |
+| Toplam | +2205 USD |
+| Kazanan işlem | %33 (ortalama kazanç 23,7 USD, ortalama zarar 8,9 USD) |
+| En büyük düşüş | 297 USD |
+| Kârlı ay | 10 ayın 8'i (Nisan -124, Ekim -150 USD) |
+| Kârlı gün | günlerin %41'i (en kötü gün -64, en iyi gün +472 USD) |
+| Arka arkaya en çok zarar | 13 işlem |
+
+Kurallar Mart-Eylül verisine bakılarak seçildi (+1742 USD). Sonra dokunulmamış Ekim-Aralık verisinde denendi: orada da artıda kaldı ama daha zayıf (+463 USD).
+
+Bilinmesi gerekenler:
+- Bu bot sık sık küçük zarar eder, kârı az sayıda büyük işlemden gelir. Kârın yarısı en iyi 10 işlemden geldi. Günlerin çoğu ekside ya da başa baş biter.
+- 0,01 lotta geçmişteki en büyük düşüş yaklaşık 300 USD. 100-200 USD'lik gerçek hesap bu düşüşü kaldırmaz.
+- Spread 0.60 olursa toplam kâr yaklaşık üçte bir azalır.
+- Denenip işe yaramadığı için eklenmeyen şeyler: stop avı + MSS girişi, ortalamaya dönüş, üst zaman dilimi trend filtresi, zarar serisinden sonra ara verme.
 
 Kâr garantisi yoktur. Önce demo hesapta denenmelidir.
