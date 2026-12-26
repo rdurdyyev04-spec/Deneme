@@ -198,3 +198,37 @@ Kendi simülatörümde, 5000 dolarla, 204 farklı başlangıç gününden başla
 Denenip eklenmeyen: 1 dakikalık mumlarla çalışan hızlı sürüm. Testte günde 20 işlemle çok kârlı göründü, ama kârın tamamı verideki giriş fiyatı hatasından geliyordu; kötümser girişle sonuç sıfıra indi.
 
 Kâr garantisi yoktur. Demo hesap içindir.
+
+
+# ScalperBot (scalping botu)
+
+Dosya: `ScalperBot.mq5`. Sık işlem açıp küçük kâr alan bot. Sadece demo hesapta çalışır (`InpAllowReal = false`).
+
+**Kurallar**
+
+- 1 dakikalık mumlara bakar. Fiyat son 60 dakikanın tepesini geçerse SAT, dibini geçerse AL açar (hızlı hareketin geri dönmesini bekler).
+- Her sinyalde 3 işlem birden açar, her biri 0,01 lot. Aynı anda en fazla 6 işlem.
+- Her işlem 3 dolar kârda kapanır, ters giderse 3 dolar zararda kapanır.
+- Yeni işlemi sadece MT5 saatiyle 09:00–13:00 arasında açar (Aşkabat saatiyle kışın 12:00–16:00, yazın 11:00–15:00).
+- Günlük zarar 30 doları bulursa o gün durur. Spread 0,35 dolardan büyükse işlem açmaz.
+- Açık işlem kalırsa 23:50'de, cuma 21:00'de kapatır.
+
+**Test** (botun kendi kodu, 1 dakikalık geçmiş fiyatlar, 21 Eylül – 25 Aralık 2026, 70 gün, spread 0,25)
+
+| Çalışma saati (MT5) | İşlem | Sonuç |
+|---|---|---|
+| 01–05 | 3.090 | −1.021 USD |
+| 05–09 | 2.892 | −707 USD |
+| **09–13 (bottaki ayar)** | **2.991** | **+571 USD** |
+| 13–17 | 3.156 | −1.121 USD |
+| 17–23 | 3.135 | −898 USD |
+
+09–13 ayarında: günde yaklaşık 43 işlem, işlemlerin %54'ü kazanıyor, 70 günün 40'ı kârlı, en kötü gün −47 USD, en iyi gün +90 USD.
+Aylar: Eylül +198, Ekim +249, Kasım +130, Aralık −5. Spread 0,35 olursa toplam +264 USD.
+
+**Bilinmesi gerekenler**
+
+- Test sadece 3 aylık veriyle yapıldı ve en iyi saat aynı veriden seçildi; bu yüzden sonuç iyimser olabilir. Son ay kâr yok.
+- 1 dolarlık kâr hedefi de denendi: zarar noktası küçük tutulunca (1–2 dolar) kötümser hesapta zarar etti, çünkü spread her işlemin dörtte birini götürüyor. Bu yüzden hedef ve zarar 3 dolar seçildi.
+- Sinyal yönünde (kırılımı takip ederek) scalping bütün saatlerde zarar etti.
+- Gerçek derleyicide derlenmedi; kod bir MT5 benzetiminde çalıştırıldı ve Python hesabıyla 997 sinyalin 996'sında aynı sonucu verdi.
