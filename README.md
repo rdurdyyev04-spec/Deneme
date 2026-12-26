@@ -1,4 +1,8 @@
-# Altın Kırılma Botu (MT5)
+# Altın botları (MT5)
+
+Bu depoda iki bot var: **AltinKirilmaBot** (aşağıda) ve **AltinTrendBot** (sayfanın sonunda).
+
+## AltinKirilmaBot
 
 Fiyatın üstüne Buy Stop, altına Sell Stop koyar. Biri açılınca diğerini siler, stop loss'u kârda takip ettirir.
 
@@ -41,3 +45,59 @@ Kendi simülatörümde (MT5 Strategy Tester değil), 5000 USD, işlem başı %1 
 Aralıklar, mum içi fiyat yolunun dört farklı rastgele denemesidir. Ayarlar bu verilere bakılarak seçildiği için 2026 sonuçları iyimserdir. Uzun vadeli kâr kanıtlanmış değildir.
 
 Kâr garantisi yoktur. Sert hareketlerde kayma yüzünden zarar planlanandan büyük olabilir.
+
+---
+
+# AltinTrendBot
+
+Trend yönünde işlem açar, M5 mumlarıyla çalışır. İki sinyali var:
+
+1. **Kırılım:** M5 mumu son 4 saatin tepesinin üstünde kapanırsa alış, dibinin altında kapanırsa satış.
+2. **Geri çekilme:** Trend varken (20 > 50 > 100 ortalama) fiyat 20 ortalamasına dokunup trend yönünde kapanırsa o yöne işlem.
+
+Her işlemde stop loss ve hedef vardır. Hedef, stop mesafesinin 1,5 katıdır. Aynı anda tek işlem açık olur.
+
+## Kurulum
+1. `AltinTrendBot.mq5` dosyasını **Dosya > Veri Klasörünü Aç > MQL5 > Experts** içine koy.
+2. MetaEditor'da aç, **F7** ile derle. "0 errors" yazmalı.
+3. **Yeni bir** altın grafiği aç ve botu ona sürükle. AltinKirilmaBot'un grafiğine koyma, onu siler.
+4. Grafiğin sol üstünde "AltinTrendBot calisiyor" ve botun o an ne yaptığı yazar.
+
+İki bot aynı hesapta birlikte çalışabilir. Geçmişte "Yorum" sütununda `AltinTrend` yazan işlemler bu botundur.
+
+## Önemli ayarlar
+| Ayar | Varsayılan | Anlamı |
+|---|---|---|
+| InpRiskPercent | 1.0 | İşlem başına risk (%) |
+| InpDailyLossPct | 3.0 | Günlük zarar bu yüzdeye ulaşınca o gün yeni işlem yok |
+| InpMaxTradesDay | 15 | Günde en fazla işlem |
+| InpChannelBars | 48 | Kırılım için bakılan mum sayısı (48 mum = 4 saat) |
+| InpBreakStopAtr | 3.0 | Kırılım işleminde stop mesafesi (x ATR) |
+| InpRR | 1.5 | Hedef = stop mesafesi x bu sayı |
+| InpMaxStop | 40 | Stop bu kadar dolardan uzaksa işlem yok |
+| InpMaxSpread | 0.50 | Spread bundan büyükse işlem yok |
+| InpStartHour / InpEndHour | 1 / 23 | Çalışma saatleri (sunucu saati); 23:50'de açık işlem kapatılır |
+| InpAllowReal | false | Gerçek hesapta çalışma izni |
+
+## Test sonuçları (sürüm 1.00)
+Kendi simülatörümde (MT5 Strategy Tester değil), 9 Mart - 25 Aralık 2026 arası 5 dakikalık altın fiyatlarıyla, 5000 USD, işlem başı %1 risk, spread 0.25:
+
+| | Sonuç |
+|---|---|
+| İşlem sayısı | 1517 (günde ortalama 7, en az 1, en çok 15) |
+| Kazanan işlem | %45 |
+| İşlem başına ortalama | riskin +0,08 katı |
+| Bakiye | 5000 -> yaklaşık 15000 USD |
+| En büyük düşüş | %27 |
+| Arka arkaya en çok zarar | 16 işlem |
+| Kârlı ay | 10 ayın 8'i (Nisan %-3, Ekim %-12) |
+| Kârlı gün | günlerin %52'si |
+
+Kurallar Mayıs-Eylül verisine bakılarak seçildi. Sonra dokunulmamış Ekim-Aralık verisinde denendi: orada da artıda kaldı ama daha zayıf (işlem başına +0,06).
+
+Bilinmesi gerekenler:
+- İşlem başına kazanç küçüktür, bu yüzden maliyete duyarlıdır. Spread 0.60 olursa kazancın yarısından fazlası gider.
+- Simülatör 5 dakikalık mumlarla çalışır, mum içindeki hareketi bilmez. Aynı mumda hem stop hem hedef varsa stop sayıldı.
+- Ekim ayı gibi zararlı aylar ve uzun zarar serileri olur.
+
+Kâr garantisi yoktur. Önce demo hesapta denenmelidir.
