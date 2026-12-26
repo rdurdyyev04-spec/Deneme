@@ -1,6 +1,6 @@
 # Altın botları (MT5)
 
-Bu depoda üç bot var: **SuperBot** (en yeni, sayfanın sonunda), **AltinTrendBot** ve **AltinKirilmaBot**.
+Bu depoda dört bot var: **SuperBot** (1 numara), **SuperBot2** (2 numara, lotu bakiyeyle büyütür), **AltinTrendBot** ve **AltinKirilmaBot**. SuperBot ve SuperBot2 sayfanın sonunda.
 
 ## AltinKirilmaBot
 
@@ -148,10 +148,13 @@ Kendi simülatörümde (MT5 Strategy Tester değil), 5 Mayıs 2025 - 25 Aralık 
 | Kârlı gün | günlerin %43'ü (en kötü gün -64, en iyi gün +500 USD) |
 | Arka arkaya en çok zarar | 21 işlem |
 | Spread 0.60 olursa | toplam +2621 USD |
+| Giriş fiyatı kötümser alınırsa | toplam +2826 USD (eski dönem +1471, yeni dönem +1355) |
 
 Sürüm geçmişi:
 - 1.00: takip mesafesi 4 ATR. Mart-Aralık 2026'da +2205 USD, ama sonradan indirilen ve hiç bakılmamış Mayıs 2025 - Mart 2026 verisinde sadece +353 USD (düşüş 574 USD).
 - 1.10: takip mesafesi 10 ATR. İki dönemde de mesafe genişledikçe sonuç düzeldi (eski dönem +1587, yeni dönem +2406 USD). Bu değer bütün veriye bakılarak seçildi, yani ayrı bir doğrulama dönemi kalmadı; asıl doğrulama demo hesap olacak.
+
+Giriş fiyatı notu: Test verisinde sinyal mumunun kapanışı ile sonraki mumun açılışı arasında çoğu zaman botun lehine küçük bir fark var. Bu fark gerçek brokerde olmayabilir. "Kötümser" satırı, girişi bu ikisinden kötü olanından sayar. Gerçek sonuç büyük ihtimalle iki rakamın arasındadır.
 
 Bilinmesi gerekenler:
 - Dört işlemden üçü küçük zararla kapanır. Kâr az sayıda büyük işlemden gelir: kârın yarısı en iyi 10 işlemden geldi. Günlerin çoğu ekside ya da başa baş biter.
@@ -159,3 +162,39 @@ Bilinmesi gerekenler:
 - Denenip işe yaramadığı için eklenmeyen şeyler: stop avı + MSS girişi, ortalamaya dönüş, üst zaman dilimi trend filtresi, zarar serisinden sonra ara verme, düşük oynaklıkta işlem atlama.
 
 Kâr garantisi yoktur. Önce demo hesapta denenmelidir.
+
+---
+
+# SuperBot2 (2 numaralı bot)
+
+SuperBot ile aynı giriş ve çıkış kuralları. Tek fark lot: sabit değil, bakiyeyle birlikte büyür ve küçülür.
+
+- **Lot:** Bakiyedeki her `InpBalancePer001` dolar için 0,01 lot. Varsayılan 500: 5000 dolarlık hesapta 0,10 lot, bakiye 10000 olunca 0,20 lot.
+- **Üst sınır:** Bir işlemde en fazla `InpMaxLot` (varsayılan 1,0 lot).
+- **Günlük fren:** Her 0,01 lot için 30 dolar. 0,10 lotta günlük zarar 300 doları geçince yeni işlem açmaz.
+- Teminat yetmezse lotu teminata sığacak kadar küçültür.
+- Varsayılan olarak sadece demo hesapta çalışır.
+
+SuperBot ile aynı hesapta aynı anda çalıştırılırsa ikisi aynı işlemleri açar, risk üst üste biner.
+
+## Önemli ayar: InpBalancePer001
+Sayı küçüldükçe lot büyür: hesap daha hızlı büyür, daha hızlı da biter.
+
+Kendi simülatörümde, 5000 dolarla, 204 farklı başlangıç gününden başlatıp 3 ay sonraki bakiyeye baktım (Mayıs 2025 - Aralık 2026 verisi, kötümser giriş fiyatı):
+
+| Ayar | 5000 dolarda lot | 3 ay sonra ortanca | En kötü | En iyi | 3 ayda zararda biten | Sonunda paranın %80'ini kaybeden |
+|---|---|---|---|---|---|---|
+| 1000 | 0,05 | 6150 | 3950 | 19000 | %16 | %0 |
+| 500 (varsayılan) | 0,10 | 6800 | 3150 | 49000 | %24 | %0 |
+| 300 | 0,16 | 6650 | 1600 | 109500 | %32 | %0 |
+| 100 | 0,50 | 1250 | 50 | 157000 | %74 | %73 (ortanca 29 günde) |
+| 50 | 1,00 | 50 | 50 | 168500 | %77 | %77 (ortanca 9 günde) |
+
+- Lotu 500'ün altına indirmek ortanca sonucu iyileştirmiyor, sadece en iyi ve en kötü ucu açıyor.
+- Ayar 100 ve 50, TikTok videolarındaki gibi çalışır: bazı başlangıçlarda hesap 30 katına çıkar, çoğunda biter.
+- Varsayılan ayarda (500) hesabın tepe noktasından %60'a kadar düştüğü oldu.
+- Bu rakamlar, takip mesafesinin seçildiği aynı veride hesaplandı; canlıda daha kötü olması beklenir.
+
+Denenip eklenmeyen: 1 dakikalık mumlarla çalışan hızlı sürüm. Testte günde 20 işlemle çok kârlı göründü, ama kârın tamamı verideki giriş fiyatı hatasından geliyordu; kötümser girişle sonuç sıfıra indi.
+
+Kâr garantisi yoktur. Demo hesap içindir.
